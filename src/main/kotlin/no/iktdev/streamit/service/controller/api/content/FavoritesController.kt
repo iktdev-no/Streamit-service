@@ -6,6 +6,7 @@ import no.iktdev.streamit.service.ApiRestController
 import no.iktdev.streamit.service.auth.RequiresAuthentication
 import no.iktdev.streamit.service.auth.Scope
 import no.iktdev.streamit.service.model.shared.consumer.content.Catalog
+import no.iktdev.streamit.service.model.shared.consumer.content.FavoriteSyncEntry
 import no.iktdev.streamit.service.stores.catalog.ICatalogStore
 import no.iktdev.streamit.service.stores.favorite.IFavoriteStore
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -28,6 +29,20 @@ class FavoritesController(
     @RequiresAuthentication(Scope.UserRead)
     fun getFavorites(@PathVariable userId: String): List<Long> {
         return favoriteStore.getAll(userId)
+    }
+
+    @GetMapping("/{userId}/sync")
+    @RequiresAuthentication(Scope.UserRead)
+    fun getFavoriteSyncState(@PathVariable userId: String): List<FavoriteSyncEntry> =
+        favoriteStore.getSyncState(userId)
+
+    @PutMapping("/{userId}/sync")
+    @RequiresAuthentication(Scope.UserWrite)
+    fun syncFavorites(
+        @PathVariable userId: String,
+        @RequestBody entries: List<FavoriteSyncEntry>,
+    ) {
+        favoriteStore.sync(userId, entries)
     }
 
     @GetMapping("/{userId}")

@@ -13,6 +13,7 @@ import no.iktdev.streamit.service.model.shared.consumer.SourceTls
 import no.iktdev.streamit.service.model.shared.consumer.TlsMode
 import org.springframework.stereotype.Service
 import java.awt.image.BufferedImage
+import java.net.URI
 import java.util.UUID
 
 @Service
@@ -150,17 +151,37 @@ class ConfigValueService {
         return image
     }
 
-    fun generateAvahi(): String = """
-        <?xml version="1.0" standalone='no'?>
-        <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
-        <service-group>
-            <name replace-wildcards="yes">${Env.avahiServiceName}</name>
-            <service>
-                <type>_streamit._tcp</type>
-                <txt-record>id=${serverId}</txt-record>
-            </service>
-        </service-group>
-    """.trimIndent()
+    fun generateAvahi(): String {
+        // loadConfiguration() generates this before setServerObject(), so use the same
+        // configured LAN address from which the ServerSource is later built.
+        val lanUrl = normalizeSourceUrl(Env.requireLanAddress(), defaultScheme = "http")
+        val uri = URI(lanUrl)
+        val port = uri.port.takeIf { it != -1 } ?: when (uri.scheme.lowercase()) {
+            "https" -> 443
+            else -> 80
+        }
+
+        return """
+            <?xml version="1.0" standalone='no'?>
+            <!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+            <service-group>
+                <name replace-wildcards="yes">${escapeXml(Env.avahiServiceName)}</name>
+                <service>
+                    <type>_streamit._tcp</type>
+                    <port>$port</port>
+                    <txt-record>id=${escapeXml(serverId)}</txt-record>
+                    <txt-record>url=${escapeXml(lanUrl)}</txt-record>
+                </service>
+            </service-group>
+        """.trimIndent()
+    }
+
+    private fun escapeXml(value: String): String = value
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+        .replace("'", "&apos;")
 
 
 }
