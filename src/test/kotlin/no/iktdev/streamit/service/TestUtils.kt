@@ -69,6 +69,9 @@ fun mockFolders() {
     every { Env.getConfigFolder() } returns File(System.getProperty("java.io.tmpdir"))
     every { Env.getAvahiServiceFolder() } returns File(System.getProperty("java.io.tmpdir"))
     every { Env.getAssetsFolder() } returns File(System.getProperty("java.io.tmpdir"))
+    every { Env.lanAddress } returns "http://192.168.1.10:8080"
+    every { Env.wanAddress } returns null
+    every { Env.requireLanAddress() } returns "http://192.168.1.10:8080"
 
     val contentFolder = FakeFile.getOrCreate("/streamit-test-content").apply { setDirectory() }
     every { Env.getContentFolder() } returns contentFolder
