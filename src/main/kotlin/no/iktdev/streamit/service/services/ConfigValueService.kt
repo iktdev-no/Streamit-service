@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import jakarta.annotation.PreDestroy
 import mu.KotlinLogging
 import no.iktdev.streamit.service.Env
 import no.iktdev.streamit.service.model.shared.consumer.Server
@@ -50,7 +51,7 @@ class ConfigValueService {
         }
 
 
-        val avahiServiceFolder = if (Env.getAvahiServiceFolder().exists()) Env.getAvahiServiceFolder() else Env.getConfigFolder().resolve("avahi")
+        val avahiServiceFolder = getAvahiServiceFolder()
         if (avahiServiceFolder.exists()) {
             val avahiContent = generateAvahi()
             val avahiFile = avahiServiceFolder.resolve("streamit_${serverId}.service")
@@ -62,6 +63,23 @@ class ConfigValueService {
             log.warn { "Avahi service folder does not exist, skipping Avahi service generation." }
         }
     }
+
+    @PreDestroy
+    fun removeAvahiService() {
+        if (!::serverId.isInitialized) return
+
+        val avahiFile = getAvahiServiceFolder().resolve("streamit_${serverId}.service")
+        if (avahiFile.exists() && !avahiFile.delete()) {
+            log.warn { "Could not remove Avahi service file at ${avahiFile.absolutePath}" }
+        }
+    }
+
+    private fun getAvahiServiceFolder() =
+        if (Env.getAvahiServiceFolder().exists()) {
+            Env.getAvahiServiceFolder()
+        } else {
+            Env.getConfigFolder().resolve("avahi")
+        }
 
     fun setServerObject() {
         if (Env.lanAddress.isNullOrBlank()) {
