@@ -44,7 +44,7 @@ class AssetsApiControllerTest: TestBase() {
         val request = HttpEntity<Void>(headers)
 
         val response = restTemplate.exchange(
-            "/open/assets/profile-image/Default-3.png",
+            "/open/assets/v1/profile-image/Default-3.png",
             HttpMethod.GET,
             request,
             Void::class.java
@@ -59,7 +59,7 @@ class AssetsApiControllerTest: TestBase() {
         val request = HttpEntity<Void>(headers)
 
         val response = restTemplate.exchange(
-            "/secure/assets/profile-image/Default-3.png",
+            "/secure/assets/v1/profile-image/Default-3.png",
             HttpMethod.GET,
             request,
             Void::class.java
