@@ -37,7 +37,7 @@ open class AssetsController {
         }
     }
 
-    @GetMapping("/profile-image/{image}")
+    @GetMapping("/v1/profile-image/{image}")
     open fun getProfileImage(@PathVariable image: String): ResponseEntity<Resource> {
         val file = Env.getAssetsFolder().with(image)
 
