@@ -4,6 +4,7 @@ import no.iktdev.streamit.service.TestBaseWithDatabase
 import no.iktdev.streamit.service.TestContentData
 import no.iktdev.streamit.service.model.internal.user.UserData
 import no.iktdev.streamit.service.model.shared.consumer.content.Progress
+import no.iktdev.streamit.service.model.shared.consumer.content.VideoProgress
 import no.iktdev.streamit.service.stores.user.IUserStore
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeEach
@@ -34,7 +35,7 @@ class ViewProgressControllerTest : TestBaseWithDatabase() {
     }
 
     @Test
-    fun `progress upsert replaces the existing user and video entry`() {
+    fun `progress reads return the video id alongside each progress`() {
         val firstPlayed = Instant.now().truncatedTo(ChronoUnit.MICROS)
         val first = Progress(played = firstPlayed, position = 120L)
         val firstResponse = restTemplate.postForEntity(
@@ -58,16 +59,28 @@ class ViewProgressControllerTest : TestBaseWithDatabase() {
         )
         assertEquals(updated, byVideo)
 
+        val otherVideoId = requireNotNull(TestContentData.movie("Other progress movie").videoId)
+        val otherProgress = Progress(played = firstPlayed.plusSeconds(20), position = 900L)
+        val otherResponse = restTemplate.postForEntity(
+            "/open/api/v1/progress/$userId/video/$otherVideoId",
+            HttpEntity(otherProgress, HttpHeaders().apply { contentType = MediaType.APPLICATION_JSON }),
+            Boolean::class.java
+        )
+        assertEquals(true, otherResponse.body)
+
         val all = restTemplate.getForObject(
             "/open/api/v1/progress/$userId",
-            Array<Progress>::class.java
+            Array<VideoProgress>::class.java
         )
-        assertEquals(listOf(updated), all?.toList())
+        assertEquals(
+            mapOf(videoId to updated, otherVideoId to otherProgress),
+            all?.associate { it.videoId to it.progress }
+        )
 
         val after = restTemplate.getForObject(
-            "/open/api/v1/progress/$userId/after/${firstPlayed}",
-            Array<Progress>::class.java
+            "/open/api/v1/progress/$userId/after/${updated.played}",
+            Array<VideoProgress>::class.java
         )
-        assertEquals(listOf(updated), after?.toList())
+        assertEquals(listOf(VideoProgress(otherVideoId, otherProgress)), after?.toList())
     }
 }

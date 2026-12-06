@@ -5,6 +5,7 @@ import no.iktdev.streamit.service.ApiRestController
 import no.iktdev.streamit.service.auth.RequiresAuthentication
 import no.iktdev.streamit.service.auth.Scope
 import no.iktdev.streamit.service.model.shared.consumer.content.Progress
+import no.iktdev.streamit.service.model.shared.consumer.content.VideoProgress
 import no.iktdev.streamit.service.stores.progress.IProgressStore
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -22,11 +23,11 @@ class VideoProgressController(
 ) {
     @RequiresAuthentication(Scope.ProgressRead)
     @GetMapping("/{userId}")
-    fun getVideoProgress(@PathVariable userId: UUID): List<Progress> = progressStore.getAll(userId)
+    fun getVideoProgress(@PathVariable userId: UUID): List<VideoProgress> = progressStore.getAll(userId)
 
     @RequiresAuthentication(Scope.ProgressRead)
     @GetMapping("/{userId}/after/{played}")
-    fun getProgressAfter(@PathVariable userId: UUID, @PathVariable played: Instant): List<Progress> =
+    fun getProgressAfter(@PathVariable userId: UUID, @PathVariable played: Instant): List<VideoProgress> =
         progressStore.getAfter(userId, played)
 
     @RequiresAuthentication(Scope.ProgressWrite)

@@ -5,6 +5,7 @@ import no.iktdev.streamit.service.db.tables.content.v2.UserTableV2
 import no.iktdev.streamit.service.db.tables.content.v2.VideoTableV2
 import no.iktdev.streamit.service.db.tables.util.withTransaction
 import no.iktdev.streamit.service.model.shared.consumer.content.Progress
+import no.iktdev.streamit.service.model.shared.consumer.content.VideoProgress
 import no.iktdev.streamit.service.stores.continuewatch.IContinueWatchStore
 import no.iktdev.streamit.service.stores.user.IUserStore
 import org.jetbrains.exposed.dao.id.EntityID
@@ -43,7 +44,7 @@ class ProgressStore(
         }.getOrNull()
     }
 
-    override fun getAll(userId: UUID): List<Progress> {
+    override fun getAll(userId: UUID): List<VideoProgress> {
         val user = userStore.getByUid(userId)
             ?: return emptyList()
 
@@ -54,9 +55,12 @@ class ProgressStore(
                     ProgressTableV2.userId eq user.id
                 }
                 .map {
-                    Progress(
-                        position = it[ProgressTableV2.position],
-                        played = it[ProgressTableV2.played].toProgressInstant()
+                    VideoProgress(
+                        videoId = it[ProgressTableV2.videoId].value,
+                        Progress(
+                            position = it[ProgressTableV2.position],
+                            played = it[ProgressTableV2.played].toProgressInstant()
+                        )
                     )
                 }
         }.getOrDefault(emptyList())
@@ -65,7 +69,7 @@ class ProgressStore(
     override fun getAfter(
         userId: UUID,
         played: java.time.Instant
-    ): List<Progress> {
+    ): List<VideoProgress> {
         val user = userStore.getByUid(userId)
             ?: return emptyList()
 
@@ -77,9 +81,12 @@ class ProgressStore(
                     (ProgressTableV2.played greater played.toProgressDateTime())
                 }
                 .map {
-                    Progress(
-                        position = it[ProgressTableV2.position],
-                        played = it[ProgressTableV2.played].toProgressInstant()
+                    VideoProgress(
+                        videoId = it[ProgressTableV2.videoId].value,
+                        Progress(
+                            position = it[ProgressTableV2.position],
+                            played = it[ProgressTableV2.played].toProgressInstant()
+                        )
                     )
                 }
         }.getOrDefault(emptyList())
