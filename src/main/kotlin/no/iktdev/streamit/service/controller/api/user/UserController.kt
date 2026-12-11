@@ -7,6 +7,8 @@ import no.iktdev.streamit.service.auth.Scope
 import no.iktdev.streamit.service.model.internal.user.UserData
 import no.iktdev.streamit.service.model.internal.user.asUserList
 import no.iktdev.streamit.service.model.shared.consumer.User
+import no.iktdev.streamit.service.model.shared.consumer.content.SubtitleStyle
+import no.iktdev.streamit.service.stores.user.ISubtitleStyleStore
 import no.iktdev.streamit.service.stores.user.IUserStore
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -16,7 +18,8 @@ import java.util.UUID
 @Tag(name = "Users", description = "User profiles and identity lookup")
 @RequestMapping("/v1/user")
 class UserController(
-    private val users: IUserStore
+    private val users: IUserStore,
+    private val userSubtitleStyle: ISubtitleStyleStore,
 ) {
 
     @RequiresAuthentication(Scope.UserRead)
@@ -31,6 +34,11 @@ class UserController(
         return users.getByUid(uid)?.asShared()
     }
 
+    @RequiresAuthentication(Scope.UserRead)
+    @GetMapping(path = ["/{uid}/subtitle-style"])
+    fun getUserSubtitleStyle(@PathVariable uid: UUID): SubtitleStyle? {
+        return userSubtitleStyle.getStyleForUser(uid)
+    }
 
 
     @RequiresAuthentication(Scope.UserWrite)
@@ -56,4 +64,13 @@ class UserController(
         } else {
             ResponseEntity.notFound().build()
         }
+
+    @RequiresAuthentication(Scope.UserWrite)
+    @PutMapping(path = ["/{uid}/subtitle-style"])
+    fun setUserSubtitleStyle(@PathVariable uid: UUID, style: SubtitleStyle) = try {
+        userSubtitleStyle.setStyleForUser(uid, style)
+        ResponseEntity.noContent().build<Unit>()
+    } catch (e: Exception) {
+        ResponseEntity.internalServerError().build<Unit>()
+    }
 }
