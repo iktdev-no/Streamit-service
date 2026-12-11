@@ -17,6 +17,7 @@ import no.iktdev.streamit.service.db.tables.content.v2.ProgressTableV2
 import no.iktdev.streamit.service.db.tables.content.v2.SerieTableV2
 import no.iktdev.streamit.service.db.tables.content.v2.SubtitleTableV2
 import no.iktdev.streamit.service.db.tables.content.v2.SummaryTableV2
+import no.iktdev.streamit.service.db.tables.content.v2.UserSubtitleStyleTableV2
 import no.iktdev.streamit.service.db.tables.content.v2.VideoTableV2
 import no.iktdev.streamit.service.db.tables.info.CastErrorTable
 import no.iktdev.streamit.service.db.tables.info.DataAudioTable
@@ -107,7 +108,8 @@ abstract class TestBaseWithDatabase: TestBase() {
                 "USERS",
                 "PROFILE_IMAGE",
                 "MEDIA_DATA_VIDEO",
-                "MEDIA_DATA_AUDIO"
+                "MEDIA_DATA_AUDIO",
+                "USER_SUBTITLE_STYLE"
             )
             val existingTables = tableNames.map {
                 it to meta.getTables(null, null, it.uppercase(), null).next()
@@ -149,6 +151,7 @@ abstract class TestBaseWithDatabase: TestBase() {
         ProfileImageTable.deleteAll()
         DataVideoTable.deleteAll()
         DataAudioTable.deleteAll()
+        UserSubtitleStyleTableV2.deleteAll()
     }
 
 

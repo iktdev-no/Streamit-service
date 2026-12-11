@@ -8,8 +8,10 @@ import no.iktdev.streamit.service.model.shared.consumer.content.SubtitleFontFami
 import no.iktdev.streamit.service.model.shared.consumer.content.SubtitleStyle
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.upsert
+import org.springframework.stereotype.Component
 import java.util.UUID
 
+@Component
 class SubtitleStyleStore : ISubtitleStyleStore {
 
     override fun getStyleForUser(uuid: UUID): SubtitleStyle? = withTransaction {
