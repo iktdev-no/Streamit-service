@@ -1,6 +1,8 @@
 
 package no.iktdev.streamit.service.model.shared.consumer.content
 
+import java.time.Instant
+
 data class SubtitleStyle(
     val fontSize: Float = 1.0f,
     val textColor: String = "#FFFFFFFF",
@@ -10,6 +12,7 @@ data class SubtitleStyle(
     val fontFamily: SubtitleFontFamily = SubtitleFontFamily.DEFAULT,
     val bold: Boolean = false,
     val italic: Boolean = false,
+    val updatedAt: Instant = Instant.now(),
 )
 
 enum class SubtitleEdgeType {

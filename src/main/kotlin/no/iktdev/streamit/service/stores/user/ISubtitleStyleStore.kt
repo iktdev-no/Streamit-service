@@ -6,6 +6,6 @@ import java.util.UUID
 interface ISubtitleStyleStore {
 
     fun getStyleForUser(uuid: UUID): SubtitleStyle?
-    fun setStyleForUser(uuid: UUID, style: SubtitleStyle)
+    fun setStyleForUser(uuid: UUID, style: SubtitleStyle): Boolean
 
 }

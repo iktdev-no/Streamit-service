@@ -23,4 +23,5 @@ object UserSubtitleStyleTableV2 : LongIdTable(name = "USER_SUBTITLE_STYLE") {
 
     val bold = bool("BOLD").default(false)
     val italic = bool("ITALIC").default(false)
+    val updatedAt = long("UPDATED_AT")
 }
