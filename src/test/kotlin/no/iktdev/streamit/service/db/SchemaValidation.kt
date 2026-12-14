@@ -34,6 +34,7 @@ class SchemaValidation : TestBaseWithDatabase() {
                 SubtitleTableV2,
                 SummaryTableV2,
                 VideoTableV2,
+                VideoThumbnailTableV2,
                 CastErrorTable,
                 DataAudioTable,
                 DataVideoTable,

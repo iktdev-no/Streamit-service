@@ -1,0 +1,12 @@
+CREATE TABLE VIDEO_THUMBNAILS
+(
+    ID       BIGINT       NOT NULL AUTO_INCREMENT,
+    VIDEO_ID BIGINT       NOT NULL,
+    FILE     VARCHAR(500) NOT NULL,
+    PRIMARY KEY (ID),
+    CONSTRAINT fk_video_thumbnails_video
+        FOREIGN KEY (VIDEO_ID) REFERENCES VIDEO(ID)
+        ON DELETE CASCADE,
+    CONSTRAINT uq_video_thumbnails_video
+        UNIQUE (VIDEO_ID)
+);

@@ -15,6 +15,7 @@ import no.iktdev.streamit.service.stores.subtitle.ISubtitleStore
 import no.iktdev.streamit.service.stores.summary.ISummaryStore
 import no.iktdev.streamit.service.stores.title.ITitleStore
 import no.iktdev.streamit.service.stores.video.IVideoStore
+import no.iktdev.streamit.service.stores.video.IVideoThumbnailStore
 import org.springframework.stereotype.Service
 
 @Service
@@ -27,6 +28,7 @@ class ImportContentService(
     private val movieStore: IMovieStore,
     private val serieStore: ISerieStore,
     private val subtitleStore: ISubtitleStore,
+    private val videoThumbnailStore: IVideoThumbnailStore,
 ) {
     private val log = KotlinLogging.logger {}
 
@@ -76,6 +78,7 @@ class ImportContentService(
         val referencedFiles = buildList {
             input.metadata?.cover?.let { add(listOf(collection, it)) }
             media?.content?.let { add(listOf(collection, it.videoFile)) }
+            media?.content?.thumbnailFile?.let { add(listOf(collection, "thumbnail", it)) }
             media?.subtitles.orEmpty().forEach { add(listOf(collection, "sub", it.language, it.subtitleFile)) }
         }
 
@@ -208,6 +211,9 @@ class ImportContentService(
                         episode = episodeInfo.episode,
                         title = episodeInfo.title
                     )
+                    content.thumbnailFile?.let { thumbnailFile ->
+                        videoThumbnailStore.upsert(video.id, thumbnailFile)
+                    }
                 }
             }
 

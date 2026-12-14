@@ -46,7 +46,8 @@ enum class MediaType { Movie, Episode }
 data class MediaContent(
     val mediaType: MediaType,
     val videoFile: String,
-    val episodeInfo: EpisodeInfo? = null
+    val episodeInfo: EpisodeInfo? = null,
+    val thumbnailFile: String? = null
 )
 
 data class EpisodeInfo(

@@ -11,6 +11,7 @@ import no.iktdev.streamit.service.db.tables.content.v2.SerieTableV2
 import no.iktdev.streamit.service.db.tables.content.v2.SubtitleTableV2
 import no.iktdev.streamit.service.db.tables.content.v2.UserTableV2
 import no.iktdev.streamit.service.db.tables.content.v2.VideoTableV2
+import no.iktdev.streamit.service.db.tables.content.v2.VideoThumbnailTableV2
 import no.iktdev.streamit.service.db.tables.util.withTransaction
 import no.iktdev.streamit.service.model.shared.consumer.content.Catalog
 import no.iktdev.streamit.service.model.shared.ContentType
@@ -363,6 +364,10 @@ class CatalogStore(
         val catalogId = catalogRow[CatalogTableV2.id]
         val episodeQuery = SerieTableV2
             .innerJoin(VideoTableV2)
+            .leftJoin(
+                VideoThumbnailTableV2,
+                additionalConstraint = { VideoThumbnailTableV2.videoId eq VideoTableV2.id }
+            )
             .let {
                 if (userId != null) {
                     it.leftJoin(
@@ -405,6 +410,7 @@ class CatalogStore(
             Episode(
                 season = episodeRow[SerieTableV2.season],
                 episode = episodeRow[SerieTableV2.episode],
+                thumbnail = episodeRow.getOrNull(VideoThumbnailTableV2.file),
                 title = episodeRow[SerieTableV2.title],
                 video = Video(
                     id = videoId.value,

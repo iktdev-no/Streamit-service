@@ -67,9 +67,27 @@ open class ContentController {
     }
 
     @RequiresAuthentication(Scope.MediaRead)
-    @GetMapping("image/{collection}/{image}")
-    open fun provideImageFile(@PathVariable collection: String, @PathVariable image: String): ResponseEntity<ByteArray> {
-        val file = Env.getContentFolder()?.using(collection, image)
+    @GetMapping("image/{collection}/cover/{image}")
+    open fun provideCoverImage(@PathVariable collection: String, @PathVariable image: String): ResponseEntity<ByteArray> {
+        return getImageFile(collection, ImageType.Cover, image)
+    }
+
+    @RequiresAuthentication(Scope.MediaRead)
+    @GetMapping("image/{collection}/thumbnail/{image}")
+    open fun provideThumbnailImage(@PathVariable collection: String, @PathVariable image: String): ResponseEntity<ByteArray> {
+        return getImageFile(collection, ImageType.Thumbnail, image)
+    }
+
+    enum class ImageType() {
+        Cover,
+        Thumbnail,
+    }
+    private fun getImageFile(collection: String, imtype: ImageType, image: String): ResponseEntity<ByteArray> {
+        val folder = when (imtype) {
+            ImageType.Cover -> "cover"
+            ImageType.Thumbnail -> "thumbnail"
+        }
+        val file = Env.getContentFolder()?.using(collection, folder, image)
 
         if (file?.exists() == true) {
             val contentType = when (file.extension().lowercase()) {
@@ -88,8 +106,9 @@ open class ContentController {
                 .body(file.openInputStream().use { it.readBytes() })
         }
         return ResponseEntity.notFound().build()
-
     }
+
+
 
     @RequiresAuthentication(Scope.MediaRead)
     @GetMapping("subtitle/{collection}/{language}/{subtitle}")
