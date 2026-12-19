@@ -27,7 +27,7 @@ class ContentControllerAccessTest: TestBaseWithDatabase() {
         val request = HttpEntity<Void>(headers)
 
         val response = restTemplate.exchange(
-            "/open/stream/media/video/testCollection/testVideo.mp4",
+            "/open/stream/media/v1/video/testCollection/testVideo.mp4",
             HttpMethod.GET,
             request,
             Void::class.java
@@ -44,7 +44,7 @@ class ContentControllerAccessTest: TestBaseWithDatabase() {
         })
 
         val response = restTemplate.exchange(
-            "/secure/stream/media/video/testCollection/testVideo.mp4",
+            "/secure/stream/media/v1/video/testCollection/testVideo.mp4",
             HttpMethod.GET,
             request,
             Void::class.java
@@ -61,7 +61,7 @@ class ContentControllerAccessTest: TestBaseWithDatabase() {
         })
 
         val response = restTemplate.exchange(
-            "/secure/stream/media/video/testCollection/testVideo.mp4",
+            "/secure/stream/media/v1/video/testCollection/testVideo.mp4",
             HttpMethod.GET,
             request,
             Void::class.java
@@ -84,7 +84,7 @@ class ContentControllerAccessTest: TestBaseWithDatabase() {
         })
 
         val response = restTemplate.exchange(
-            "/secure/stream/media/video/testCollection/testVideo.mp4",
+            "/secure/stream/media/v1/video/testCollection/testVideo.mp4",
             HttpMethod.GET,
             request,
             Void::class.java
@@ -98,7 +98,7 @@ class ContentControllerAccessTest: TestBaseWithDatabase() {
         val castToken = Authentication().createMediaScopedJwt(MediaScopedAuthRequest(
             "testCollection",
             listOf(
-                "video/testCollection/testVideo.mp4"
+                "v1/video/testCollection/testVideo.mp4"
             )
         ), Authentication.TokenType.Cast, castScope())
 
@@ -108,7 +108,7 @@ class ContentControllerAccessTest: TestBaseWithDatabase() {
         })
 
         val response = restTemplate.exchange(
-            "/secure/stream/media/video/testCollection/testVideo.mp4",
+            "/secure/stream/media/v1/video/testCollection/testVideo.mp4",
             HttpMethod.GET,
             request,
             Void::class.java

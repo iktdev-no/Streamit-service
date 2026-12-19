@@ -29,7 +29,7 @@ private fun IFile.asResource(): Resource = object : AbstractResource() {
 }
 
 @ContentRestController
-@RequestMapping(path = ["/media/"])
+@RequestMapping(path = ["/media"])
 open class ContentController {
     val log = KotlinLogging.logger {}
 
@@ -46,7 +46,7 @@ open class ContentController {
 
 
     @RequiresAuthentication(Scope.MediaRead)
-    @GetMapping("video/{collection}/{video}")
+    @GetMapping("/v1/video/{collection}/{video}")
     open fun provideVideoFile(@PathVariable collection: String, @PathVariable video: String): ResponseEntity<Resource> {
         log.info("REACHED provideVideoFile with collection=$collection, video=$video")
 
@@ -67,13 +67,13 @@ open class ContentController {
     }
 
     @RequiresAuthentication(Scope.MediaRead)
-    @GetMapping("image/{collection}/cover/{image}")
+    @GetMapping("/v1/image/{collection}/cover/{image}")
     open fun provideCoverImage(@PathVariable collection: String, @PathVariable image: String): ResponseEntity<ByteArray> {
         return getImageFile(collection, ImageType.Cover, image)
     }
 
     @RequiresAuthentication(Scope.MediaRead)
-    @GetMapping("image/{collection}/thumbnail/{image}")
+    @GetMapping("/v1/image/{collection}/thumbnail/{image}")
     open fun provideThumbnailImage(@PathVariable collection: String, @PathVariable image: String): ResponseEntity<ByteArray> {
         return getImageFile(collection, ImageType.Thumbnail, image)
     }
@@ -111,7 +111,7 @@ open class ContentController {
 
 
     @RequiresAuthentication(Scope.MediaRead)
-    @GetMapping("subtitle/{collection}/{language}/{subtitle}")
+    @GetMapping("/v1/subtitle/{collection}/{language}/{subtitle}")
     open fun provideSubtitle(@PathVariable collection: String, @PathVariable language: String, @PathVariable subtitle: String): ResponseEntity<ByteArray> {
         val file = Env.getContentFolder()?.using(collection, "sub", language, subtitle)
         if (file?.exists() == true) {
