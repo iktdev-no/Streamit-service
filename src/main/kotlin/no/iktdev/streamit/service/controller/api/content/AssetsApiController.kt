@@ -19,7 +19,7 @@ class AssetsApiController {
     @RequiresAuthentication(Scope.None)
     @GetMapping("/profile-image")
     fun profileImage(): List<String> {
-        log.info { "Processing '/assets/profile-image'" }
+        log.debug { "Processing '/assets/profile-image'" }
         return Env.getAssetsFolder().getOnlyFiles().filter { it.nameWithoutExtension.isNotBlank() }.map { it.name }
     }
 }

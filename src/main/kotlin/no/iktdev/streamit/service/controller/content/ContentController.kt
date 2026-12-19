@@ -83,11 +83,12 @@ open class ContentController {
         Thumbnail,
     }
     private fun getImageFile(collection: String, imtype: ImageType, image: String): ResponseEntity<ByteArray> {
-        val folder = when (imtype) {
-            ImageType.Cover -> "cover"
-            ImageType.Thumbnail -> "thumbnail"
+        val composePath = when (imtype) {
+            ImageType.Cover -> listOf(image)
+            ImageType.Thumbnail -> listOf("thumbnail", image)
         }
-        val file = Env.getContentFolder()?.using(collection, folder, image)
+
+        val file = Env.getContentFolder()?.using(collection)?.using(*composePath.toTypedArray())
 
         if (file?.exists() == true) {
             val contentType = when (file.extension().lowercase()) {
@@ -101,9 +102,11 @@ open class ContentController {
                 .contentType(contentType)
                 .header(
                     HttpHeaders.CONTENT_DISPOSITION,
-                    ("attachment; filename=\"" + file.name) + "\""
+                    ("inline; filename=\"" + file.name) + "\""
                 )
                 .body(file.openInputStream().use { it.readBytes() })
+        } else {
+            log.error { "Image file ${file?.absolutePath} does not exist!" }
         }
         return ResponseEntity.notFound().build()
     }

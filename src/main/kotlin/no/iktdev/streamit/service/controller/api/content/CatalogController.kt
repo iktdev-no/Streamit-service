@@ -32,7 +32,7 @@ class CatalogController(
     @GetMapping
     @RequiresAuthentication(Scope.CatalogRead)
     fun all(): List<Catalog> {
-        log.info { "Processing '/catalog'" }
+        log.debug { "Processing '/catalog'" }
         return catalog.getAll(0, null)
     }
 
@@ -111,7 +111,7 @@ class CatalogController(
         @RequestParam(defaultValue = "0") offset: Long,
         @RequestParam(defaultValue = "100") limit: Int
     ): List<Catalog> {
-        log.info { "Processing '/catalog/genre' genreId=$genreId offset=$offset limit=$limit" }
+        log.debug { "Processing '/catalog/genre' genreId=$genreId offset=$offset limit=$limit" }
         return catalog.getByGenre(
             genreId = genreId,
             offset = offset,
