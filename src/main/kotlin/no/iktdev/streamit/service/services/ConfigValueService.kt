@@ -9,6 +9,7 @@ import mu.KotlinLogging
 import no.iktdev.streamit.service.Env
 import no.iktdev.streamit.service.model.shared.consumer.Server
 import no.iktdev.streamit.service.model.shared.consumer.ServerSource
+import no.iktdev.streamit.service.model.shared.consumer.SourceAuthentication
 import no.iktdev.streamit.service.model.shared.consumer.SourceKind
 import no.iktdev.streamit.service.model.shared.consumer.SourceTls
 import no.iktdev.streamit.service.model.shared.consumer.TlsMode
@@ -93,7 +94,8 @@ class ConfigValueService {
                     id = "lan",
                     url = normalizeSourceUrl(Env.lanAddress!!, defaultScheme = "http"),
                     kind = SourceKind.Lan,
-                    priority = 0
+                    priority = 0,
+                    auth = SourceAuthentication.None
                 )
             )
             Env.wanAddress?.takeIf(String::isNotBlank)?.let { address ->
@@ -113,7 +115,8 @@ class ConfigValueService {
                         url = url,
                         kind = SourceKind.Remote,
                         priority = 100,
-                        tls = tls
+                        tls = tls,
+                        SourceAuthentication.DeviceToken
                     )
                 )
             }
