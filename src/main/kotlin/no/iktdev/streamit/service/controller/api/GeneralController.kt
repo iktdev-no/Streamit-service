@@ -1,10 +1,12 @@
 package no.iktdev.streamit.service.controller.api
 
 import io.swagger.v3.oas.annotations.tags.Tag
+import jakarta.servlet.http.HttpServletRequest
 import no.iktdev.streamit.service.ApiRestController
 import no.iktdev.streamit.service.services.ConfigValueService
 import no.iktdev.streamit.service.auth.RequiresAuthentication
 import no.iktdev.streamit.service.auth.Scope
+import no.iktdev.streamit.service.doesEndpointRequireAuthorization
 import no.iktdev.streamit.service.model.shared.consumer.CapabilitiesObject
 import no.iktdev.streamit.service.model.shared.consumer.Heartbeat
 import no.iktdev.streamit.service.model.shared.consumer.Server
@@ -51,6 +53,13 @@ class GeneralController(
     fun serverInfo(): ResponseEntity<Server?> {
         val server = config.server ?: return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null)
         return ResponseEntity.ok(server)
+    }
+
+    @GetMapping(value = ["/v1/info/auth/required"])
+    @RequiresAuthentication(Scope.None)
+    fun doesRequireDelegate(request: HttpServletRequest): ResponseEntity<Boolean> {
+        val doesRequire = request.doesEndpointRequireAuthorization()
+        return ResponseEntity.ok(doesRequire)
     }
 
     @GetMapping("/v1/info/serverqr")

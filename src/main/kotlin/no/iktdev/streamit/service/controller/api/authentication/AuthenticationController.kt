@@ -83,13 +83,6 @@ class AuthenticationController(
         return ResponseEntity.ok(token)
     }
 
-    @GetMapping(value = ["/delegate/required"])
-    @RequiresAuthentication(Scope.None)
-    fun doesRequireDelegate(request: HttpServletRequest): ResponseEntity<Boolean> {
-        val doesRequire = request.doesEndpointRequireAuthorization()
-        return ResponseEntity.ok(doesRequire)
-    }
-
     /**
      * Creates a delegation request session for PIN-based authentication.
      *
