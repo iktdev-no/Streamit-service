@@ -67,6 +67,33 @@ class AuthenticationController(
         return ResponseEntity.ok(token)
     }
 
+    @RequiresAuthentication(Scope.AuthorizationCreate)
+    @PostMapping("/refresh")
+    fun refreshJWT(request: HttpServletRequest? = null): ResponseEntity<String?> {
+        if (request == null) {
+            log.error { "request is null, cannot refresh JWT" }
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null)
+        }
+        val token = request.getAuthorization() ?: run {
+            debugLog("No Authorization header found in request")
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(null)
+        }
+
+        val isValid =
+            auth.isTokenValid(token) &&
+                    tokenStateCacheService.getTokenState(token) == TokenState.Active
+
+        if (!isValid) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(null)
+        }
+
+        val newToken = auth.refreshJwt(token)
+            ?: return ResponseEntity.internalServerError().body(null)
+
+        tokenStateCacheService.revokeToken(token)
+        return ResponseEntity.ok(newToken)
+    }
+
     /**
      * Will create a scoped token,
      * Limited lifetime (3h)

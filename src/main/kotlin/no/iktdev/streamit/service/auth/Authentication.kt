@@ -137,5 +137,52 @@ open class Authentication {
         }
     }
 
+    fun refreshJwt(token: String): String? {
+        val decoded = decode(token) ?: return null
+
+        // Only device tokens should be refreshable.
+        if (decoded.getClaim("type").asString() != TokenType.Device.name) {
+            return null
+        }
+
+        val device = decoded.getClaim("device").asMap() ?: return null
+        val deviceId = device["id"] as? String ?: return null
+        val scope = decoded.getClaim("scope").asMap() ?: return null
+
+        val zone = ZoneOffset.systemDefault().rules.getOffset(Instant.now())
+
+        val builder = JWT.create()
+            .withIssuer(issuer)
+            .withIssuedAt(Date.from(Instant.now()))
+            .withSubject(decoded.subject)
+            .withPayload(
+                mapOf(
+                    "type" to TokenType.Device.name,
+                    "scope" to scope,
+                    "device" to device
+                )
+            )
+
+        val setTtl = Env.jwtExpiry
+        val expiry = setTtl?.takeIf { it.isNotBlank() }?.let {
+            Env.getExpiry(it)
+        }
+
+        if (expiry != null) {
+            builder.withExpiresAt(expiry.toInstant(zone))
+        } else {
+            log.warn { "Refreshed access token is created without expiry" }
+        }
+
+        val refreshedToken = builder.sign(algorithm())
+
+        return try {
+            PersistentTokenTable.executeInsertOrUpdate(deviceId, refreshedToken)
+        } catch (e: Exception) {
+            log.error(e) { "Failed to persist refreshed device token" }
+            null
+        }
+    }
+
     class MissingConfigurationException(message: String): Exception(message)
 }
