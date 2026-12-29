@@ -4,6 +4,7 @@ import no.iktdev.streamit.service.TestBaseWithDatabase
 import no.iktdev.streamit.service.TestContentData
 import no.iktdev.streamit.service.model.internal.user.UserData
 import no.iktdev.streamit.service.model.shared.consumer.content.Progress
+import no.iktdev.streamit.service.model.shared.consumer.content.ProgressSyncEntry
 import no.iktdev.streamit.service.model.shared.consumer.content.VideoProgress
 import no.iktdev.streamit.service.stores.user.IUserStore
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -37,17 +38,21 @@ class ViewProgressControllerTest : TestBaseWithDatabase() {
     @Test
     fun `progress reads return the video id alongside each progress`() {
         val firstPlayed = Instant.now().truncatedTo(ChronoUnit.MICROS)
-        val first = Progress(played = firstPlayed, position = 120L)
+        val first = Progress(played = firstPlayed, position = 120L).let {
+            ProgressSyncEntry(videoId = videoId, progress = it)
+        }
         val firstResponse = restTemplate.postForEntity(
-            "/open/api/v1/progress/$userId/video/$videoId",
+            "/open/api/v1/progress/$userId/video",
             HttpEntity(first, HttpHeaders().apply { contentType = MediaType.APPLICATION_JSON }),
             Boolean::class.java
         )
         assertEquals(true, firstResponse.body)
 
-        val updated = Progress(played = firstPlayed.plusSeconds(10), position = 300L)
+        val updated = Progress(played = firstPlayed.plusSeconds(10), position = 300L).let {
+            ProgressSyncEntry(videoId = videoId, progress = it)
+        }
         val updateResponse = restTemplate.postForEntity(
-            "/open/api/v1/progress/$userId/video/$videoId",
+            "/open/api/v1/progress/$userId/video",
             HttpEntity(updated, HttpHeaders().apply { contentType = MediaType.APPLICATION_JSON }),
             Boolean::class.java
         )
@@ -57,12 +62,14 @@ class ViewProgressControllerTest : TestBaseWithDatabase() {
             "/open/api/v1/progress/$userId/video/$videoId",
             Progress::class.java
         )
-        assertEquals(updated, byVideo)
+        assertEquals(updated.progress, byVideo)
 
         val otherVideoId = requireNotNull(TestContentData.movie("Other progress movie").videoId)
-        val otherProgress = Progress(played = firstPlayed.plusSeconds(20), position = 900L)
+        val otherProgress = Progress(played = firstPlayed.plusSeconds(20), position = 900L).let {
+            ProgressSyncEntry(videoId = otherVideoId, it)
+        }
         val otherResponse = restTemplate.postForEntity(
-            "/open/api/v1/progress/$userId/video/$otherVideoId",
+            "/open/api/v1/progress/$userId/video",
             HttpEntity(otherProgress, HttpHeaders().apply { contentType = MediaType.APPLICATION_JSON }),
             Boolean::class.java
         )
@@ -73,14 +80,14 @@ class ViewProgressControllerTest : TestBaseWithDatabase() {
             Array<VideoProgress>::class.java
         )
         assertEquals(
-            mapOf(videoId to updated, otherVideoId to otherProgress),
+            mapOf(videoId to updated.progress, otherVideoId to otherProgress.progress),
             all?.associate { it.videoId to it.progress }
         )
 
         val after = restTemplate.getForObject(
-            "/open/api/v1/progress/$userId/after/${updated.played}",
+            "/open/api/v1/progress/$userId/after/${updated.progress.played}",
             Array<VideoProgress>::class.java
         )
-        assertEquals(listOf(VideoProgress(otherVideoId, otherProgress)), after?.toList())
+        assertEquals(listOf(VideoProgress(otherVideoId, otherProgress.progress)), after?.toList())
     }
 }
