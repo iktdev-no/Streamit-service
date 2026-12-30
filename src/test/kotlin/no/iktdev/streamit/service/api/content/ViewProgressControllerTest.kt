@@ -4,7 +4,6 @@ import no.iktdev.streamit.service.TestBaseWithDatabase
 import no.iktdev.streamit.service.TestContentData
 import no.iktdev.streamit.service.model.internal.user.UserData
 import no.iktdev.streamit.service.model.shared.consumer.content.Progress
-import no.iktdev.streamit.service.model.shared.consumer.content.ProgressSyncEntry
 import no.iktdev.streamit.service.model.shared.consumer.content.VideoProgress
 import no.iktdev.streamit.service.stores.user.IUserStore
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -39,7 +38,7 @@ class ViewProgressControllerTest : TestBaseWithDatabase() {
     fun `progress reads return the video id alongside each progress`() {
         val firstPlayed = Instant.now().truncatedTo(ChronoUnit.MICROS)
         val first = Progress(played = firstPlayed, position = 120L).let {
-            ProgressSyncEntry(videoId = videoId, progress = it)
+            VideoProgress(videoId = videoId, progress = it)
         }
         val firstResponse = restTemplate.postForEntity(
             "/open/api/v1/progress/$userId/video",
@@ -49,7 +48,7 @@ class ViewProgressControllerTest : TestBaseWithDatabase() {
         assertEquals(true, firstResponse.body)
 
         val updated = Progress(played = firstPlayed.plusSeconds(10), position = 300L).let {
-            ProgressSyncEntry(videoId = videoId, progress = it)
+            VideoProgress(videoId = videoId, progress = it)
         }
         val updateResponse = restTemplate.postForEntity(
             "/open/api/v1/progress/$userId/video",
@@ -66,7 +65,7 @@ class ViewProgressControllerTest : TestBaseWithDatabase() {
 
         val otherVideoId = requireNotNull(TestContentData.movie("Other progress movie").videoId)
         val otherProgress = Progress(played = firstPlayed.plusSeconds(20), position = 900L).let {
-            ProgressSyncEntry(videoId = otherVideoId, it)
+            VideoProgress(videoId = otherVideoId, it)
         }
         val otherResponse = restTemplate.postForEntity(
             "/open/api/v1/progress/$userId/video",
