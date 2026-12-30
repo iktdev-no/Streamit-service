@@ -28,6 +28,63 @@ class ContinueWatchStore(
     private val userStore: IUserStore
 ) : IContinueWatchStore {
 
+    override fun getResumeForUser(userId: UUID): ContinueToWatch? {
+        val user = userStore.getByUid(userId) ?: return null
+
+        return withTransaction {
+            ContinueWatchTableV2
+                .innerJoin(CatalogTableV2)
+                .innerJoin(CatalogTitleTableV2)
+                .innerJoin(VideoTableV2)
+                .innerJoin(
+                    ProgressTableV2,
+                    additionalConstraint = {
+                        (ProgressTableV2.videoId eq VideoTableV2.id) and
+                                (ProgressTableV2.userId eq EntityID(user.id, UserTableV2))
+                    }
+                )
+                .leftJoin(
+                    SerieTableV2,
+                    additionalConstraint = {
+                        SerieTableV2.videoId eq VideoTableV2.id
+                    }
+                )
+                .selectAll()
+                .where {
+                    (ContinueWatchTableV2.userId eq user.id) and
+                            (ContinueWatchTableV2.hide eq false) and
+                            (CatalogTitleTableV2.preferred eq true)
+                }
+                .orderBy(ContinueWatchTableV2.lastPlayed to SortOrder.DESC)
+                .limit(1)
+                .firstOrNull()
+                ?.let { row ->
+                    ContinueToWatch(
+                        catalogId = row[ContinueWatchTableV2.catalogId].value,
+                        title = row[CatalogTitleTableV2.title],
+                        cover = row[CatalogTableV2.cover],
+                        type = row[CatalogTableV2.type],
+                        video = Video(
+                            id = row[VideoTableV2.id].value,
+                            fileName = row[VideoTableV2.file],
+                            duration = row[VideoTableV2.duration] ?: 0L
+                        ),
+                        progress = Progress(
+                            position = row[ProgressTableV2.position],
+                            played = row[ProgressTableV2.played].toProgressInstant()
+                        ),
+                        episode = row.getOrNull(SerieTableV2.season)?.let { season ->
+                            ContinueWatchingEpisode(
+                                season = season,
+                                number = row[SerieTableV2.episode],
+                                title = row[SerieTableV2.title]
+                            )
+                        }
+                    )
+                }
+        }.getOrNull()
+    }
+
     override fun getForUser(userId: UUID): List<ContinueToWatch> {
         val user = userStore.getByUid(userId) ?: return emptyList()
         val maxItems = Env.continueWatch.coerceAtLeast(0)

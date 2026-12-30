@@ -13,4 +13,5 @@ interface IContinueWatchStore {
      * Must be called inside the transaction that persists the progress row.
      */
     fun syncFromProgress(userId: Long, videoId: Long, progress: Progress)
+    fun getResumeForUser(userId: UUID): ContinueToWatch?
 }

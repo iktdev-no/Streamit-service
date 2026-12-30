@@ -125,6 +125,12 @@ class CatalogController(
         return continueWatchStore.getForUser(userId)
     }
 
+    @GetMapping("/resume/{userId}")
+    @RequiresAuthentication(Scope.CatalogRead)
+    fun getResumeToWatch(@PathVariable userId: UUID): ContinueToWatch? {
+        return continueWatchStore.getResumeForUser(userId)
+    }
+
     @DeleteMapping("/continue/{userId}/{catalogId}")
     @RequiresAuthentication(Scope.UserWrite)
     fun hideContinueToWatch(
