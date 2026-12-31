@@ -63,6 +63,7 @@ class ContinueWatchStore(
                         catalogId = row[ContinueWatchTableV2.catalogId].value,
                         title = row[CatalogTitleTableV2.title],
                         cover = row[CatalogTableV2.cover],
+                        collection = row[CatalogTableV2.store],
                         type = row[CatalogTableV2.type],
                         video = Video(
                             id = row[VideoTableV2.id].value,
@@ -139,6 +140,7 @@ class ContinueWatchStore(
                     catalogId = catalogId,
                     title = row[CatalogTitleTableV2.title],
                     cover = row[CatalogTableV2.cover],
+                    collection = row[CatalogTableV2.store],
                     type = row[CatalogTableV2.type],
                     video = Video(
                         id = videoId,

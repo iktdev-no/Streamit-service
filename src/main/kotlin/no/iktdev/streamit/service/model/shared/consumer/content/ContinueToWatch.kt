@@ -5,6 +5,7 @@ import no.iktdev.streamit.service.model.shared.ContentType
 data class ContinueToWatch(
     val catalogId: Long,
     val title: String,
+    val collection: String,
     val cover: String?,
     val type: ContentType,
     val video: Video,
